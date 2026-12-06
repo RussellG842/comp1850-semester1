@@ -7,6 +7,14 @@ FROM orders o
 JOIN restaurants r
   ON o.restaurant_id = r.restaurant_id;
 
+-- Corrected version of the above query :
+SELECT o.restaurant_id, r.name
+FROM orders o JOIN restaurants r
+ON o.restaurant_id = r.restaurant_id;
+
+SELECT o.order_id, r.name
+FROM orders o JOIN restaurants r
+ON o.restaurant_id = r.restaurant_id;
 
 -- 2
 /*
@@ -15,6 +23,10 @@ FROM orders o
 JOIN drivers d
   ON o.customer_id = d.driver_id;
   */
+-- Corrected version of the above query :
+SELECT o.order_id, d.name
+FROM orders o JOIN drivers d
+ON o.driver_id = d.driver_id;
 
 -- 3
 /*

@@ -1,0 +1,47 @@
+sqlite3 leeds_eats.db
+PRAGMA foreign_keys = ON;
+
+# loyalty_accounts :
+CREATE TABLE loyalty_accounts (
+    account_id INTEGER PRIMARY KEY,
+    customer_id INTEGER UNIQUE,
+    email TEXT NOT NULL,
+    date_created TEXT NOT NULL,
+    tier TEXT NOT NULL CHECK (tier IN ('bronze', 'silver', 'gold')),
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+# Example - Inserting 2 rows
+INSERT INTO loyalty_accounts 
+VALUES
+(1, 101, 'alice@email.com', '2026-12-06', 'bronze'),
+(2, 102, 'bob@email.com', '2026-12-06', 'gold');
+
+# rewards :
+CREATE TABLE rewards (
+    reward_id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    points_cost INTEGER NOT NULL,
+    tier_required TEXT NOT NULL
+        CHECK (tier_required IN ('bronze', 'silver', 'gold'))
+);
+# Example - Inserting 2 rows
+INSERT INTO rewards
+VALUES
+(1, 'Free Coffee', 100, 'bronze'),
+(2, 'Free Meal', 500, 'gold');
+
+# redemptions :
+CREATE TABLE redemptions (
+    redemption_id INTEGER PRIMARY KEY,
+    account_id INTEGER NOT NULL,
+    reward_id INTEGER NOT NULL,
+    FOREIGN KEY (account_id)
+        REFERENCES loyalty_accounts(account_id),
+    FOREIGN KEY (reward_id)
+        REFERENCES rewards(reward_id)
+);
+# Example - Inserting 2 rows
+INSERT INTO redemptions
+VALUES
+(1, 1, 1),
+(2, 2, 2);
