@@ -1,12 +1,16 @@
 1) Drivers who have never delivered an order 
-SELECT d.name
+SELECT d.name AS no_deliveries
 FROM drivers d 
 LEFT JOIN orders o
 ON d.driver_id = o.driver_id
 WHERE o.driver_id IS NULL;
 
 2) Menu items that have never been ordered
-
+SELECT mi.name AS items_with_no_orders
+FROM menu_items mi
+LEFT JOIN orders o
+ON mi.restaurant_id = o.restaurant_id
+WHERE o.restaurant_id IS NULL;
 
 3) Orders that have no reviews
 SELECT COUNT(*) AS unreviewed 
@@ -16,3 +20,15 @@ ON o.order_id = r.order_id
 WHERE r.order_id IS NULL;
 
 4) Customers who don't have a loyalty account
+SELECT c.name AS customers_without_loyalty_account
+FROM customers c
+LEFT JOIN loyalty_accounts la
+ON c.customer_id = la.account_id
+WHERE la.account_id IS NULL;
+
+-- 108 customers out of 180
+SELECT COUNT(*) AS customers_without_loyalty_account
+FROM customers c
+LEFT JOIN loyalty_accounts la
+ON c.customer_id = la.account_id
+WHERE la.account_id IS NULL;
