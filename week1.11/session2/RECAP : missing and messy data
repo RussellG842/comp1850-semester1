@@ -1,0 +1,13 @@
+1) Which join keeps every restaurant, even ones with no orders?
+LEFT JOIN
+
+2) After a LEFT JOIN, why does COUNT(*) give 1 for a restaurant with no orders?
+COUNT(*) counts ROWS, so need COUNT(_) to count the columns
+
+3) Why does WHERE customer_id NOT IN (SELECT referred_by FROM customers) return no rows?
+
+4) order_items(order_id, item_id, quantity, item_price) has they key (order_id, item_id). 
+Which normal form does it break?
+
+5) Give the plain-English rule for third normal form
+

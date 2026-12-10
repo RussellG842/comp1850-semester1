@@ -48,7 +48,7 @@ Looking after the drivers.
 
 | Option | What you'll need |
 |---|---|
-| List all drivers | SELECT, ORDER BY |
+| List all drivers | SrowsELECT, ORDER BY |
 | Driver workload | LEFT JOIN, the right COUNT |
 | Add a new driver | INSERT, `lastrowid` |
 | Update a driver's phone number | UPDATE, checking a row was changed |

@@ -38,7 +38,21 @@ def busiest_restaurants(conn):
 
     Shows each restaurant's name and number of orders, busiest first.
     """
-    print("Not written yet.")
+    query = """
+        SELECT r.name AS restaurant_name,
+               COUNT(o.order_id) AS total_orders
+        FROM restaurants r
+        LEFT JOIN orders o
+          ON r.restaurant_id = o.restaurant_id
+        GROUP BY r.restaurant_id, r.name
+        ORDER BY total_orders DESC, r.name ASC
+        LIMIT 5;
+    """
+    rows = conn.execute(query).fetchall()
+
+    print(f"The {len(rows)} busiest restaurant(s):")
+    for name, total_orders in rows:
+        print(f"  {name:<30} {total_orders} order(s)")
 
 
 def orders_waiting_for_a_driver(conn):
@@ -47,7 +61,22 @@ def orders_waiting_for_a_driver(conn):
     Shows the order ID, the restaurant's name and the order time, oldest
     first, so the longest-waiting orders are at the top.
     """
-    print("Not written yet.")
+    query = """
+        SELECT o.order_id, r.name AS restaurant_name, o.order_time
+        FROM orders o
+        JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+        WHERE o.driver_id IS NULL
+        ORDER BY o.order_time ASC;
+    """
+    rows = conn.execute(query).fetchall()
+
+    if not rows:
+        print("No orders are waiting for a driver.")
+        return
+
+    print(f"{len(rows)} order(s) without a driver yet:")
+    for order_id, name, order_time in rows:
+        print(f"  {order_id:>4}  {name}  {order_time}")
 
 
 def assign_driver(conn):
@@ -57,7 +86,26 @@ def assign_driver(conn):
     change. Confirms it worked. If the order or driver doesn't exist, tells
     the user instead of crashing.
     """
-    print("Not written yet.")
+    order_id = ask_int("Enter an order ID: ")
+    driver_id = ask_int("Enter a driver ID: ")
+
+    order = conn.execute(
+        "SELECT 1 FROM orders WHERE order_id = ?", (order_id,)
+    ).fetchone()
+    driver = conn.execute(
+        "SELECT 1 FROM drivers WHERE driver_id = ?", (driver_id,)
+    ).fetchone()
+
+    if order is None or driver is None:
+        print("The order or driver doesn't exist.")
+        return
+
+    conn.execute(
+        "UPDATE orders SET driver_id = ? WHERE order_id = ?",
+        (driver_id, order_id),
+    )
+    conn.commit()
+    print(f"Driver {driver_id} assigned to order {order_id}.")
 
 
 def mark_delivered(conn):
@@ -66,7 +114,18 @@ def mark_delivered(conn):
     Asks for an order ID, updates it and saves the change. If no order has
     that ID, tells the user nothing was changed.
     """
-    print("Not written yet.")
+    order_id = ask_int("Enter an order ID: ")
+    result = conn.execute(
+        "UPDATE orders SET status = 'delivered' WHERE order_id = ?",
+        (order_id,),
+    )
+
+    if result.rowcount == 0:
+        print("No order had that ID; nothing was changed.")
+        return
+
+    conn.commit()
+    print(f"Order {order_id} marked as delivered.")
 
 
 def add_menu_item(conn):
@@ -76,7 +135,39 @@ def add_menu_item(conn):
     vegetarian. Adds the dish, saves it and shows its new item ID. If the
     restaurant doesn't exist or the price isn't above 0, tells the user.
     """
-    print("Not written yet.")
+    restaurant_id = ask_int("Enter a restaurant ID: ")
+    dish_name = input("Enter the dish name: ").strip()
+
+    try:
+        price = float(input("Enter the dish price: ").strip())
+    except ValueError:
+        print("The price must be above 0.")
+        return
+
+    vegetarian_answer = input("Is it vegetarian? (yes/no): ").strip().lower()
+
+    if conn.execute(
+        "SELECT 1 FROM restaurants WHERE restaurant_id = ?",
+        (restaurant_id,),
+    ).fetchone() is None:
+        print("That restaurant doesn't exist.")
+        return
+
+    if price <= 0:
+        print("The price must be above 0.")
+        return
+
+    if not dish_name:
+        print("The dish name cannot be empty.")
+        return
+
+    is_vegetarian = vegetarian_answer in ("y", "yes", "true", "1")
+    cursor = conn.execute(
+        "INSERT INTO menu_items (restaurant_id, name, price, vegetarian) VALUES (?, ?, ?, ?)",
+        (restaurant_id, dish_name, price, is_vegetarian),
+    )
+    conn.commit()
+    print(f"Menu item added with item ID {cursor.lastrowid}.")
 
 
 MENU = [
